@@ -1,4 +1,5 @@
-export type Player = { id: string; name: string }
+export type Player = { id: string; name: string; profileId?: string }
+export type PlayerProfile = { id: string; name: string; createdAt: string }
 export type ScoreEntry = number | 'R'
 export type ScoreRound = { id: string; entries: Record<string, ScoreEntry>; createdAt: string }
 export type GameStatus = 'active' | 'completed'

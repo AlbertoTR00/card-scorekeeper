@@ -14,6 +14,7 @@ const sample: AppData = {
     createdAt: '2025-01-01T00:00:00.000Z',
     updatedAt: '2025-01-01T00:00:00.000Z',
   }],
+  profiles: [],
   savedPlayers: ['Ana', 'Beto'],
   preferences: { theme: 'dark' },
 }
@@ -34,6 +35,9 @@ test('guarda y carga partidas locales y preferencias', () => {
 
 test('exporta e importa una copia válida y rechaza datos corruptos', () => {
   assert.deepEqual(importBackup(exportBackup(sample)), sample)
+  const oldBackup: Record<string, unknown> = JSON.parse(exportBackup(sample))
+  delete oldBackup.profiles
+  assert.deepEqual(importBackup(JSON.stringify(oldBackup)).profiles, [])
   const updatedRule = {
     ...sample,
     games: sample.games.map((game) => ({ ...game, eliminationRule: 'over-limit' as const })),

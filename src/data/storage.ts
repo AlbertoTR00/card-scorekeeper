@@ -1,16 +1,18 @@
-import type { GameSession, Player } from '../games/types'
+import type { GameSession, Player, PlayerProfile } from '../games/types'
 
 const STORAGE_KEY = 'card-scorekeeper-v1'
 
 export type Preferences = { theme: 'system' | 'light' | 'dark' }
 export type AppData = {
   games: GameSession[]
+  profiles: PlayerProfile[]
   savedPlayers: string[]
   preferences: Preferences
 }
 
 export const emptyData: AppData = {
   games: [],
+  profiles: [],
   savedPlayers: [],
   preferences: { theme: 'system' },
 }
@@ -21,6 +23,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isPlayer(value: unknown): value is Player {
   return isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
+    && (value.profileId === undefined || typeof value.profileId === 'string')
+}
+
+function isProfile(value: unknown): value is PlayerProfile {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
+    && typeof value.createdAt === 'string'
 }
 
 function isRound(value: unknown): boolean {
@@ -31,7 +39,7 @@ function isRound(value: unknown): boolean {
     && Object.values(value.entries).every((entry) => entry === 'R' || (typeof entry === 'number' && Number.isFinite(entry) && entry >= 0))
 }
 
-function isGameSession(value: unknown): value is GameSession {
+export function isGameSession(value: unknown): value is GameSession {
   if (!isRecord(value)) return false
   return typeof value.id === 'string'
     && typeof value.gameId === 'string'
@@ -47,12 +55,14 @@ function isGameSession(value: unknown): value is GameSession {
 export function parseBackup(value: unknown): AppData {
   if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.games)
     || !value.games.every(isGameSession) || !Array.isArray(value.savedPlayers)
-    || !value.savedPlayers.every((name) => typeof name === 'string')) {
+    || !value.savedPlayers.every((name) => typeof name === 'string')
+    || (value.profiles !== undefined && (!Array.isArray(value.profiles) || !value.profiles.every(isProfile)))) {
     throw new Error('El archivo no tiene un formato de copia de seguridad válido.')
   }
   const theme = isRecord(value.preferences) ? value.preferences.theme : undefined
   return {
     games: value.games,
+    profiles: value.profiles ?? [],
     savedPlayers: value.savedPlayers,
     preferences: {
       theme: theme === 'light' || theme === 'dark' ? theme : 'system',

@@ -1,6 +1,8 @@
 #root { min-height: 100vh; }
 .app-shell { width: min(100%, 760px); min-height: 100vh; margin: 0 auto; padding: env(safe-area-inset-top) max(26px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left)); }
 .topbar { height: 74px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.topbar-tools { display: flex; align-items: center; gap: 9px; }
+.account-button { max-width: 185px; overflow: hidden; padding: 8px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--accent); text-overflow: ellipsis; white-space: nowrap; font-size: 10px; cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 8px 0; font-size: 17px; font-weight: 700; letter-spacing: -.5px; cursor: pointer; }
 .brand-mark,.game-icon { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--gold); border-radius: 50%; color: var(--accent); font: italic 17px 'Playfair Display', Georgia, serif; }
 .theme-picker select { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 18px; padding: 8px 11px; font-size: 12px; }
@@ -49,6 +51,14 @@ h1 em,h2 em { color: var(--accent); font-family: 'Playfair Display', Georgia, se
 .content-page { padding: 30px 0; }
 .content-page .back-button { margin-bottom: 30px; }
 .content-page h1 { margin-bottom: 25px; font-size: 34px; }
+.player-stat-list { display: flex; flex-direction: column; gap: 10px; }
+.player-stat-card { padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.player-stat-title { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; font-size: 13px; }
+.profile-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; border: 1px solid var(--gold); color: var(--accent); font-family: 'Playfair Display', Georgia, serif; }
+.player-stat-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 11px; border-top: 1px solid var(--line); }
+.player-stat-values span { display: flex; flex-direction: column; gap: 2px; }
+.player-stat-values strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.player-stat-values small { color: var(--muted); font-size: 9px; }
 .back-button { min-height: 36px; padding: 0 10px 0 0; background: transparent; color: var(--muted); font-size: 12px; text-align: left; }
 .game-page { padding: 19px 0 20px; }
 .game-toolbar { display: flex; justify-content: space-between; align-items: center; }
@@ -118,6 +128,11 @@ h1 em,h2 em { color: var(--accent); font-family: 'Playfair Display', Georgia, se
 .limit-input input { width: 90px; font-variant-numeric: tabular-nums; }
 .limit-input span { color: var(--muted); font-size: 10px; line-height: 1.5; }
 .modal-subtitle { margin: 8px 0 18px; color: var(--muted); font-size: 12px; }
+.auth-form { display: flex; flex-direction: column; }
+.auth-form .field-label { margin-top: 11px; }
+.auth-form input { min-height: 45px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--page); color: var(--ink); font-size: 13px; }
+.auth-form .primary-button { margin-top: 21px; }
+.auth-switch { display: block; margin: 10px auto 0; }
 .score-modal h2 { font-size: 26px; }
 .score-modal h2 em { color: var(--accent); }
 .score-input-wrap { display: flex; align-items: baseline; gap: 9px; padding: 24px 0 17px; }
@@ -156,6 +171,8 @@ h1 em,h2 em { color: var(--accent); font-family: 'Playfair Display', Georgia, se
   .welcome { padding-top: 49px; }
   .home-footer { align-items: flex-start; flex-direction: column; }
   .modal { padding-inline: 20px; }
+  .topbar-tools { gap: 5px; }
+  .account-button { max-width: 132px; padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; transition-duration: .01ms!important; }

@@ -21,6 +21,19 @@ npm run build
 
 Los datos se conservan en `localStorage` del navegador. Desde la pantalla principal se puede exportar o importar una copia JSON. La importación reemplaza los datos locales actuales.
 
+## Sincronización en la nube y perfiles
+
+La app funciona localmente si no se configuran credenciales. Para sincronizar entre dispositivos se integra con Supabase en un plan gratuito sujeto a cuotas:
+
+1. Crea un proyecto Supabase y ejecuta `supabase/schema.sql` en el SQL Editor.
+2. Copia la Project URL y la clave pública `anon` desde Project Settings → API.
+3. En GitHub, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como Actions secrets del repositorio. Para desarrollo local, copia `.env.example` a `.env.local` y completa esos dos valores.
+4. Habilita Email/Password y el registro de usuarios en Authentication. Configura la Site URL y Redirect URL con `https://albertotr00.github.io/card-scorekeeper/`. La pantalla de la app permite crear una cuenta e iniciar sesión.
+
+Las partidas y los perfiles se pueden consultar públicamente; para crear o cambiar partidas hay que iniciar sesión. Como se acordó, cualquier cuenta autenticada puede modificar cualquier partida. Los perfiles de jugador son fichas compartidas y reutilizables, no necesitan cuenta propia. Las estadísticas de partidas y rondas se agrupan por perfil y se calculan a partir del historial compartido. Los nombres normalizados se reutilizan para evitar perfiles duplicados.
+
+Al iniciar sesión por primera vez, las partidas locales se pueden publicar en la nube tras confirmar; serán visibles para todos. Los cambios se guardan primero en el dispositivo y luego se sincronizan. Si falta configurar Supabase o no hay conexión, la aplicación continúa en modo local. No incluyas nunca una clave `service_role` en la app; el navegador solo usa la clave pública `anon` y las políticas RLS del esquema.
+
 ## Despliegue en GitHub Pages
 
 El workflow `.github/workflows/deploy.yml` ejecuta pruebas, lint y compilación al actualizar `main`, habilita GitHub Pages y publica `dist`. El sitio se compila con la ruta base `/card-scorekeeper/`.
