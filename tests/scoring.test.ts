@@ -35,3 +35,25 @@ test('editar una ronda anterior recalcula los acumulados siguientes y la elimina
   assert.deepEqual(getCurrentTotals(edited), { a: 110, b: 60 })
   assert.deepEqual(getEliminatedPlayerIds(edited), [])
 })
+
+test('partidas nuevas permiten llegar al límite; se elimina solo al superarlo', () => {
+  const game = {
+    ...gameWithRounds([
+      { id: 'r1', createdAt: '', entries: { a: 150, b: 149 } },
+    ]),
+    eliminationRule: 'over-limit' as const,
+  }
+  assert.deepEqual(getEliminatedPlayerIds(game), [])
+  const nextRound = {
+    ...game,
+    rounds: [...game.rounds, { id: 'r2', createdAt: '', entries: { a: 1, b: 1 } }],
+  }
+  assert.deepEqual(getEliminatedPlayerIds(nextRound), ['a'])
+})
+
+test('partidas guardadas sin regla mantienen el comportamiento anterior', () => {
+  const existingGame = gameWithRounds([
+    { id: 'r1', createdAt: '', entries: { a: 150, b: 149 } },
+  ])
+  assert.deepEqual(getEliminatedPlayerIds(existingGame), ['a'])
+})

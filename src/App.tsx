@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportBackup, importBackup, loadData, saveData, type AppData } from './data/storage'
-import { formatEntry, getCurrentTotals, getEliminatedPlayerIds, getTotalsBeforeRound } from './games/robin'
+import { formatEntry, getCurrentTotals, getEliminatedPlayerIds, getTotalsBeforeRound, isEliminatedAtTotal } from './games/robin'
 import { games } from './games/registry'
 import type { GameSession, Player, ScoreEntry, ScoreRound } from './games/types'
 import './App.css'
 
 type Page = 'home' | 'game' | 'history'
-type Draft = { roundIndex: number | null; playerIds: string[]; entries: Record<string, ScoreEntry> }
+type Draft = { roundIndex: number | null; playerIds: string[]; entries: Partial<Record<string, ScoreEntry>> }
 
 function createId(): string {
   return crypto.randomUUID()
@@ -75,7 +75,7 @@ function App() {
     }
     const now = new Date().toISOString()
     const game: GameSession = {
-      id: createId(), gameId: 'robin', players, ...(parsedLimit ? { pointLimit: parsedLimit } : {}),
+      id: createId(), gameId: 'robin', players, ...(parsedLimit ? { pointLimit: parsedLimit, eliminationRule: 'over-limit' as const } : {}),
       rounds: [], status: 'active', createdAt: now, updatedAt: now,
     }
     persistData({
@@ -100,14 +100,14 @@ function App() {
     if (!selectedGame) return
     const before = roundIndex === null ? getCurrentTotals(selectedGame) : getTotalsBeforeRound(selectedGame, roundIndex)
     const playerIds = selectedGame.players
-      .filter((player) => !selectedGame.pointLimit || before[player.id] < selectedGame.pointLimit)
+      .filter((player) => !isEliminatedAtTotal(selectedGame, before[player.id]))
       .map((player) => player.id)
     if (playerIds.length === 0) {
       setNotice('No quedan jugadores en la partida.')
       return
     }
     const entries = roundIndex === null
-      ? Object.fromEntries(playerIds.map((id) => [id, 0]))
+      ? {}
       : { ...selectedGame.rounds[roundIndex].entries }
     setDraft({ roundIndex, playerIds, entries })
     setDraftStep(0)
@@ -121,17 +121,38 @@ function App() {
     setDraft({ ...draft, entries: { ...draft.entries, [currentPlayer.id]: entry } })
   }
 
+  function chooseRobin() {
+    if (!draft || !currentPlayer) return
+    const updatedDraft = { ...draft, entries: { ...draft.entries, [currentPlayer.id]: 'R' as const } }
+    if (draftStep < draft.playerIds.length - 1) {
+      setDraft(updatedDraft)
+      setDraftStep((step) => step + 1)
+    } else {
+      setDraft(updatedDraft)
+      setRoundEditor(0)
+    }
+  }
+
   function advanceDraft() {
     if (!draft) return
+    if (!currentPlayer || draft.entries[currentPlayer.id] === undefined) {
+      setNotice('Introduce los puntos o marca Robin (R) para continuar.')
+      return
+    }
     if (draftStep < draft.playerIds.length - 1) setDraftStep((step) => step + 1)
     else setRoundEditor(0)
   }
 
   function saveRound() {
     if (!selectedGame || !draft) return
+    if (draft.playerIds.some((playerId) => draft.entries[playerId] === undefined)) {
+      setNotice('Completa la puntuación de cada jugador antes de guardar la ronda.')
+      setRoundEditor(null)
+      return
+    }
     const round: ScoreRound = {
       id: draft.roundIndex === null ? createId() : selectedGame.rounds[draft.roundIndex].id,
-      entries: draft.entries,
+      entries: Object.fromEntries(draft.playerIds.map((playerId) => [playerId, draft.entries[playerId]!])),
       createdAt: draft.roundIndex === null ? new Date().toISOString() : selectedGame.rounds[draft.roundIndex].createdAt,
     }
     const rounds = [...selectedGame.rounds]
@@ -348,7 +369,7 @@ function App() {
               </div>)}
             </div>
             <label className="field-label limit-label" htmlFor="point-limit">Límite de puntos <span>· Robin</span></label>
-            <div className="limit-input"><input id="point-limit" value={setupLimit} onChange={(event) => setSetupLimit(event.target.value)} type="number" min="1" step="1" inputMode="numeric" /><span>Al alcanzarlo, el jugador queda eliminado.</span></div>
+            <div className="limit-input"><input id="point-limit" value={setupLimit} onChange={(event) => setSetupLimit(event.target.value)} type="number" min="1" step="1" inputMode="numeric" /><span>Al superar el límite, el jugador queda eliminado.</span></div>
             <button className="primary-button large full-width" onClick={startGame}>Empezar partida <span>→</span></button>
           </section>
         </div>
@@ -366,7 +387,7 @@ function App() {
                 <div className="review-list">{draft.playerIds.map((playerId) => {
                   const player = selectedGame.players.find((item) => item.id === playerId)!
                   return <button className="review-row" key={playerId} onClick={() => { setDraftStep(draft.playerIds.indexOf(playerId)); setRoundEditor(null) }}>
-                    <span>{player.name}</span><strong>{formatEntry(draft.entries[playerId])}<small> pts</small></strong><b>✎</b>
+                    <span>{player.name}</span><strong>{draft.entries[playerId] === 'R' ? 'Robin (R)' : <>{formatEntry(draft.entries[playerId])}<small> pts</small></>}</strong><b>✎</b>
                   </button>
                 })}</div>
                 <div className="modal-buttons"><button className="secondary-button" onClick={() => { setDraftStep(0); setRoundEditor(null) }}>Corregir</button><button className="primary-button" onClick={saveRound}>Guardar ronda</button></div>
@@ -376,10 +397,19 @@ function App() {
                 <p className="eyebrow">{draft.roundIndex === null ? `NUEVA RONDA · ${draftStep + 1} DE ${draft.playerIds.length}` : `EDITAR RONDA · ${draftStep + 1} DE ${draft.playerIds.length}`}</p>
                 <h2 id="score-title">¿Cuántos puntos<br /><em>hizo {currentPlayer.name}?</em></h2>
                 <div className="score-input-wrap">
-                  <input autoFocus key={`${currentPlayer.id}-${draftStep}`} type="number" inputMode="numeric" min="0" step="1" value={draft.entries[currentPlayer.id] === 'R' ? '0' : draft.entries[currentPlayer.id] ?? ''} aria-label={`Puntos de ${currentPlayer.name}`} onChange={(event) => updateEntry(event.target.value === '' ? 0 : Math.max(0, Number(event.target.value)))} />
+                  <input autoFocus key={`${currentPlayer.id}-${draftStep}`} type="number" inputMode="numeric" min="0" step="1" value={draft.entries[currentPlayer.id] === 'R' ? '' : draft.entries[currentPlayer.id] ?? ''} aria-label={`Puntos de ${currentPlayer.name}`} onChange={(event) => {
+                    if (event.target.value === '') {
+                      if (!draft || !currentPlayer) return
+                      const entries = { ...draft.entries }
+                      delete entries[currentPlayer.id]
+                      setDraft({ ...draft, entries })
+                    } else {
+                      updateEntry(Math.max(0, Number(event.target.value)))
+                    }
+                  }} />
                   <span>puntos</span>
                 </div>
-                <button className={`robin-button ${draft.entries[currentPlayer.id] === 'R' ? 'robin-selected' : ''}`} onClick={() => updateEntry('R')}><span>R</span><span><strong>Robin</strong><small>{draft.entries[currentPlayer.id] === 'R' ? 'Seleccionado · 0 puntos' : '0 puntos en esta ronda'}</small></span><b>→</b></button>
+                <button className={`robin-button ${draft.entries[currentPlayer.id] === 'R' ? 'robin-selected' : ''}`} onClick={chooseRobin}><span>R</span><span><strong>Robin (R)</strong><small>Marcar Robin y continuar · 0 puntos</small></span><b>→</b></button>
                 <div className="modal-buttons"><button className="secondary-button" onClick={() => setDraft(undefined)}>Cancelar</button><button className="primary-button" onClick={advanceDraft}>{draftStep === draft.playerIds.length - 1 ? 'Revisar' : 'Siguiente'} <span>→</span></button></div>
               </>
             )}

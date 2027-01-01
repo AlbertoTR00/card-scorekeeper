@@ -34,4 +34,4 @@ La app incluye un manifiesto instalable y un service worker que almacena la inte
 3. Añade sus reglas de cálculo y pruebas en su propio módulo. Los tipos compartidos de jugadores, rondas y partidas viven en `src/games/types.ts`; el almacenamiento/versionado está separado en `src/data/storage.ts`.
 4. Integra las opciones específicas de ese juego en la configuración y el marcador. Las partidas guardan el `gameId` para conservar cada sesión asociada al juego que la creó.
 
-Robin solo aplica lo indicado en la libreta: registra la puntuación introducida, «Robin (R)» equivale a cero y quien alcanza el límite queda eliminado de rondas posteriores. La finalización de la partida se confirma manualmente.
+En partidas nuevas de Robin, «Robin (R)» equivale a cero y el jugador queda eliminado al superar el límite; llegar exactamente al límite no lo elimina. Las partidas ya guardadas conservan su regla anterior para no alterar partidas en curso o partidas antiguas. La finalización de una partida se confirma manualmente.

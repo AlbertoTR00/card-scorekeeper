@@ -34,6 +34,11 @@ test('guarda y carga partidas locales y preferencias', () => {
 
 test('exporta e importa una copia válida y rechaza datos corruptos', () => {
   assert.deepEqual(importBackup(exportBackup(sample)), sample)
+  const updatedRule = {
+    ...sample,
+    games: sample.games.map((game) => ({ ...game, eliminationRule: 'over-limit' as const })),
+  }
+  assert.deepEqual(importBackup(exportBackup(updatedRule)), updatedRule)
   assert.throws(() => importBackup('not json'), /JSON válido/)
   assert.throws(() => importBackup(JSON.stringify({ version: 1, games: [{ rounds: [{ entries: { x: -2 } }] }], savedPlayers: [] })), /formato/)
 })

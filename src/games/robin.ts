@@ -25,10 +25,15 @@ export function getTotalsBeforeRound(game: GameSession, roundIndex: number): Rec
   return getRoundTotals(game, roundIndex - 1)
 }
 
+export function isEliminatedAtTotal(game: GameSession, total: number): boolean {
+  if (!game.pointLimit) return false
+  return game.eliminationRule === 'over-limit' ? total > game.pointLimit : total >= game.pointLimit
+}
+
 export function getEliminatedPlayerIds(game: GameSession): string[] {
   if (!game.pointLimit) return []
   const totals = getCurrentTotals(game)
-  return game.players.filter((player) => totals[player.id] >= game.pointLimit!).map((player) => player.id)
+  return game.players.filter((player) => isEliminatedAtTotal(game, totals[player.id])).map((player) => player.id)
 }
 
 export function formatEntry(entry: ScoreEntry | undefined): string {

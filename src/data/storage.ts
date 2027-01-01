@@ -41,6 +41,7 @@ function isGameSession(value: unknown): value is GameSession {
     && typeof value.createdAt === 'string'
     && typeof value.updatedAt === 'string'
     && (value.pointLimit === undefined || (typeof value.pointLimit === 'number' && Number.isInteger(value.pointLimit) && value.pointLimit > 0))
+    && (value.eliminationRule === undefined || value.eliminationRule === 'at-or-over-limit' || value.eliminationRule === 'over-limit')
 }
 
 export function parseBackup(value: unknown): AppData {
