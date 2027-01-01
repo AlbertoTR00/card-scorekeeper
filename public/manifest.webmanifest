@@ -1,0 +1,20 @@
+{
+  "name": "Libreta · Puntuación de cartas",
+  "short_name": "Libreta",
+  "description": "Una libreta sencilla para llevar la puntuación de tus partidas de cartas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f0",
+  "theme_color": "#f6f5f0",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
