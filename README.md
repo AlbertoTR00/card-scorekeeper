@@ -23,7 +23,7 @@ Los datos se conservan en `localStorage` del navegador. Desde la pantalla princi
 
 ## Despliegue en GitHub Pages
 
-El workflow `.github/workflows/deploy.yml` ejecuta pruebas, lint y compilación al actualizar `main`, y publica `dist` en GitHub Pages. En la configuración del repositorio, selecciona **Settings → Pages → Build and deployment → GitHub Actions**. El sitio se compila con la ruta base `/card-scorekeeper/`.
+El workflow `.github/workflows/deploy.yml` ejecuta pruebas, lint y compilación al actualizar `main`, habilita GitHub Pages y publica `dist`. El sitio se compila con la ruta base `/card-scorekeeper/`.
 
 La app incluye un manifiesto instalable y un service worker que almacena la interfaz para el uso sin conexión. En iPhone, abre el sitio en Safari y usa **Compartir → Añadir a pantalla de inicio**. Los datos no se sincronizan entre dispositivos; exporta una copia para transferirlos.
 
